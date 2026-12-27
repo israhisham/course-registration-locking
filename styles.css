@@ -232,6 +232,12 @@ button.main {
   color: var(--on-accent)
 }
 
+@media (max-width: 600px) {
+  img {
+    width: 140px;
+    padding-bottom: 10px;
+  }
+}
 
 img {
   width: 270px;
