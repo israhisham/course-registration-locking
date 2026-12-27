@@ -232,17 +232,17 @@ button.main {
   color: var(--on-accent)
 }
 
-@media (max-width: 600px) {
-  img {
-    width: 140px;
-    padding-bottom: 10px;
-  }
-}
-
 img {
   width: 270px;
   padding-bottom: 30px;
 }
+
+@media (max-width: 600px) {
+  img {
+    width: 140px;
+    padding-bottom: 10px;
+  }   
+}    
 
 button:disabled {
   opacity: .3;
