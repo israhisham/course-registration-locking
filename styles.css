@@ -233,16 +233,18 @@ button.main {
 
 img {
   width: 270px;
+  height: auto;        
+  align-self: center;   
+  flex-shrink: 0;        
   padding-bottom: 30px;
 }
 
 @media (max-width: 600px) {
   img {
-    width: 140px;
+    width: 150px;
     padding-bottom: 10px;
-    height: 50px;
-  }   
-}    
+  }
+}
 
 button:disabled {
   opacity: .3;
