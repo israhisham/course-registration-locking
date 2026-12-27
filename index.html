@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+
+<body>
+    <title>Advanced Database Project Simulation </title>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;600&display=swap">
+    <link rel="stylesheet" href="styles.css">
+
+
+    <main>
+        <div id="err" role="alert"></div>
+
+        <noscript>
+            <div class="box">JavaScript is turned off in this browser, so the simulation can't run. Open the file in
+                Chrome or Edge.</div>
+        </noscript>
+
+        <header style="display:grid;gap:4px;">
+            <div style="display: flex; justify-content: space-between;">
+                <img src="logo_meu.png" alt="meu-logo">
+
+                <h4>Advanced Database Project Simulation By <br>
+                    Isra'a, Hala, Shahed, Shatha</h4>
+            </div>
+
+            <hr style="color: #921a1c; height: 1px; width: 100%;">
+
+        </header>
+
+        <nav class="p-nav" aria-label="Pages">
+            <button data-page="lock" aria-pressed="true">Locking a seat</button>
+            <button data-page="p-reg" aria-pressed="false">Register</button>
+            <button data-page="p-idx" aria-pressed="false">Indexing</button>
+            <button data-page="p-rep" aria-pressed="false">Fill rate</button>
+        </nav>
+
+        <h1>Locking a course seat</h1>
+        <p class="mute">Two students want the last seat in A0413403. Press Register for one, then for the other.</p>
+
+        <ol class="steps" id="steps" style="margin:0">
+            <li><b>1</b>Student asks for a seat</li>
+            <li><b>2</b>Course is locked</li>
+            <li><b>3</b>Confirm or cancel</li>
+            <li><b>4</b>Course is unlocked</li>
+        </ol>
+
+        <section class="stage" aria-live="polite">
+            <div class="who" id="who0"></div>
+
+            <div class="course" id="course">
+                <h2>A0413403 <br> Advanced Database</h2>
+                <svg class="padlock" viewBox="0 0 48 56" aria-hidden="true">
+                    <path class="shackle" d="M14 29.3V19a10 7 0 0 1 21 0v9" />
+                    <rect class="body" x="8" y="26" width="32" height="26" rx="5" />
+                    <circle class="hole" cx="24" cy="37" r="3.5" />
+                    <rect class="hole" x="22.5" y="38" width="3" height="8" rx="1" />
+                </svg>
+                <p class="lockText" id="lockText"></p>
+                <div class="seats" id="seats"></div>
+                <p class="mute" id="seatText"></p>
+                <div class="queue" id="queue"></div>
+            </div>
+
+            <div class="who" id="who1"></div>
+        </section>
+
+        <section class="box">
+            <h2>What the system did</h2>
+            <ol id="log"></ol>
+            <div class="btns" style="justify-content:flex-start"><button id="reset">Start over</button></div>
+        </section>
+
+        <p class="mute"><b>Lock:</b> only one student can change the course at a time. <b>Unlock:</b> happens after
+            Confirm or Cancel, and the next student in line gets the lock.</p>
+        <section id="p-reg" class="p-page" hidden>
+            <h2>Enroll, withdraw, promote</h2>
+            <p>Fill a section, add one more student, then withdraw someone and watch the waitlist move up.</p>
+            <div class="p-row"><select id="stu" aria-label="Student"></select><select id="sec"
+                    aria-label="Section"></select><button class="main" id="enr">Enroll</button><button
+                    id="wd">Withdraw</button><button id="rs">Reset</button></div>
+            <div class="p-grid" id="cards"></div>
+            <div class="box" style="margin-top:12px">
+                <h3>What the database did</h3>
+                <ol class="log" id="rlog">
+                    <li>Nothing yet. Press Enroll.</li>
+                </ol>
+            </div>
+        </section>
+
+        <section id="p-idx" class="p-page" hidden>
+            <h2>Finding one student's schedule</h2>
+            <p>The same generated data as the FreeSQL test: 20,155 enrollment rows. Compare how many get checked.</p>
+            <div class="p-row"><label for="sid">Student number (1 to 3000)</label><input id="sid" type="number" min="1"
+                    max="3000" value="1234"
+                    style="width:90px;font:inherit;padding:6px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px"><button
+                    class="main" id="run">Search</button></div>
+            <div class="p-grid">
+                <div class="box">
+                    <h3>Without index: full table scan</h3>
+                    <div class="p-bar"><i id="b1"></i></div>
+                    <div class="p-big" id="n1">0</div>
+                    <div class="mute">rows checked</div>
+                </div>
+                <div class="box">
+                    <h3>With index: range scan</h3>
+                    <div class="p-bar"><i id="b2"></i></div>
+                    <div class="p-big" id="n2">0</div>
+                    <div class="mute">index entries read, after stepping down 2 levels</div>
+                </div>
+            </div>
+            <div class="p-scroll">
+                <table id="res"></table>
+            </div>
+            <div class="box" style="margin-top:14px">
+                <h3>What FreeSQL measured</h3>
+                <div class="p-scroll">
+                    <table>
+                        <tr>
+                            <th>Query</th>
+                            <th>Cost before</th>
+                            <th>Cost after</th>
+                            <th>Seconds before</th>
+                            <th>Seconds after</th>
+                        </tr>
+                        <tr>
+                            <td>Search by term and course</td>
+                            <td>4</td>
+                            <td>4</td>
+                            <td>0.002</td>
+                            <td>0.002</td>
+                        </tr>
+                        <tr>
+                            <td>Next on the waitlist</td>
+                            <td>3</td>
+                            <td>3</td>
+                            <td>0.007</td>
+                            <td>0.006</td>
+                        </tr>
+                        <tr>
+                            <td>Student schedule</td>
+                            <td>68</td>
+                            <td>2</td>
+                            <td>0.013</td>
+                            <td>0.006</td>
+                        </tr>
+                        <tr>
+                            <td>Fill rate</td>
+                            <td>74</td>
+                            <td>32</td>
+                            <td>0.026</td>
+                            <td>0.018</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="p-rep" class="p-page" hidden>
+            <h2>Fill rate report</h2>
+            <p>Joins courses, sections and enrollments. Pick a term and campus.</p>
+            <div class="p-row"><select id="term" aria-label="Term">
+                    <option value="1">Term 1</option>
+                    <option value="2">Term 2</option>
+                    <option value="3">Term 3</option>
+                    <option value="4">Term 4</option>
+                </select><select id="camp" aria-label="Campus">
+                    <option value="">Both campuses</option>
+                    <option>NORTH</option>
+                    <option>SOUTH</option>
+                </select><select id="crs" aria-label="Course"></select></div>
+            <p id="sum"></p>
+            <div class="p-scroll">
+                <table id="ft"></table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+
+            window.addEventListener("error", function (e) {
+                var box = document.getElementById("err");
+                box.style.display = "block";
+                box.textContent = "Script error: " + e.message + " (line " + e.lineno + ")";
+            });
+
+            var NAMES = ["Isra'a", "Hala"];
+            var TOTAL = 1;
+            var seats, holder, queue, state, kind, log;
+
+            function $(id) { return document.getElementById(id); }
+            function add(k, t) { log.push({ k: k, t: t }); }
+
+            NAMES.forEach(function (n, i) {
+                $("who" + i).innerHTML =
+                    '<div class="avatar">' + n.charAt(0) + '</div>' +
+                    '<h2>' + n + '</h2>' +
+                    '<span class="pill" id="st' + i + '"></span>' +
+                    '<div class="btns">' +
+                    '<button class="main" id="reg' + i + '">Register</button>' +
+                    '<button id="ok' + i + '">Confirm</button>' +
+                    '<button id="no' + i + '">Cancel</button>' +
+                    '</div>';
+                $("reg" + i).addEventListener("click", function () { register(i); });
+                $("ok" + i).addEventListener("click", function () { finish(i, true); });
+                $("no" + i).addEventListener("click", function () { finish(i, false); });
+            });
+            $("reset").addEventListener("click", reset);
+
+            function reset() {
+                seats = TOTAL; holder = null; queue = [];
+                state = ["Not registered", "Not registered"];
+                kind = ["", ""];
+                log = [];
+                render();
+            }
+
+            // 1. A student asks for the seat.
+            function register(i) {
+                add("", NAMES[i] + " asks to register.");
+                if (holder === null) {
+                    lock(i);                                   // free: take the lock
+                } else {
+                    queue.push(i);                             // locked: wait in line
+                    state[i] = "Waiting for lock"; kind[i] = "wait";
+                    add("wait", "Course is locked, so " + NAMES[i] + " must wait.");
+                }
+                render();
+            }
+
+            // 2. The course is locked for one student.
+            function lock(i) {
+                holder = i;
+                add("lock", "Course LOCKED for " + NAMES[i] + ".");
+                if (seats > 0) {
+                    state[i] = "Has the lock"; kind[i] = "has";
+                } else {                                     // lock gained, but no seat left
+                    state[i] = "Course is full"; kind[i] = "no";
+                    add("no", "No seats left for " + NAMES[i] + ".");
+                    unlock();
+                }
+            }
+
+            // 4. The lock is released and passed to the next in line.
+            function unlock() {
+                add("unlock", "Course UNLOCKED by " + NAMES[holder] + ".");
+                holder = null;
+                if (queue.length) lock(queue.shift());
+            }
+
+            // 3. Confirm or cancel, then unlock.
+            function finish(i, confirmed) {
+                if (confirmed) {
+                    seats--;
+                    state[i] = "Registered"; kind[i] = "done";
+                    add("", NAMES[i] + " confirms. Seat saved.");
+                } else {
+                    state[i] = "Cancelled"; kind[i] = "";
+                    add("", NAMES[i] + " cancels. Nothing changes.");
+                }
+                unlock();
+                render();
+            }
+
+            function render() {
+                $("course").classList.toggle("locked", holder !== null);
+                $("lockText").textContent = holder === null ? "Unlocked" : "Locked by " + NAMES[holder];
+                $("seatText").textContent = "Seats left: " + seats;
+
+                var seatHtml = "";
+                for (var k = 0; k < TOTAL; k++) {
+                    seatHtml += '<svg class="seat' + (k >= seats ? " taken" : "") + '" viewBox="0 0 24 24" aria-hidden="true">' +
+                        '<path class="f" d="M7 3h10a2 2 0 0 1 2 2v8H5V5a2 2 0 0 1 2-2zM4 14h16a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2v2h-2v-2H7v2H5v-2a2 2 0 0 1-2-2v-2a1 1 0 0 1 1-1z"/></svg>';
+                }
+                $("seats").innerHTML = seatHtml;
+
+                $("queue").innerHTML = queue.length
+                    ? '<span class="mute">Waiting line:</span>' + queue.map(function (q) {
+                        return '<span class="chip"><i>' + NAMES[q].charAt(0) + '</i>' + NAMES[q] + '</span>';
+                    }).join("")
+                    : '<span class="mute">Waiting line: empty</span>';
+
+                NAMES.forEach(function (n, i) {
+                    $("who" + i).className = "who " + kind[i];
+                    $("st" + i).textContent = state[i];
+                    $("reg" + i).disabled = seats === 0 || holder === i || queue.indexOf(i) !== -1 || state[i] === "Registered";
+                    $("ok" + i).disabled = $("no" + i).disabled = holder !== i;
+                });
+
+                // Step strip: while someone holds the lock, steps 1-3 are lit; after, step 4.
+                var lit = holder !== null ? [0, 1, 2] : (log.length ? [3] : []);
+                Array.prototype.forEach.call($("steps").children, function (li, k) {
+                    li.classList.toggle("on", lit.indexOf(k) !== -1);
+                });
+
+                var items = log.length ? log : [{ k: "", t: "Nothing yet." }];
+                $("log").innerHTML = items.map(function (e) {
+                    return '<li class="' + e.k + '"><i></i><span>' + e.t + '</span></li>';
+                }).join("");
+            }
+
+            reset();
+        })();
+    </script>
+
+    <script>
+        (function () {
+
+            const $ = id => document.getElementById(id), code = c => 'CS' + String(c).padStart(3, '0');
+            const li = (el, t, c) => { const x = document.createElement('li'); x.textContent = t; if (c) x.className = 'p-' + c; $(el).append(x) };
+            const seats = (n, cap) => Array.from({ length: Math.max(n, cap) }, (_, i) => '<span class="p-seat' + (i < n ? ' on' : '') + '"></span>').join('');
+            /* register */
+            const names = ['Sara', 'Isra', 'Lina', 'Hala', 'Noor', 'Shahed', 'Maya', 'Shatha']; let S;
+            function init() { S = [{ n: 'CS101 · NORTH', cap: 3, in: ['Isra', 'Shatha'], wl: [] }, { n: 'CS202 · SOUTH', cap: 2, in: ['Hala', 'Shahed'], wl: ['Shahed'] }]; $('rlog').innerHTML = '<li>Nothing yet. Press Enroll.</li>'; draw() }
+            function draw() { $('cards').innerHTML = S.map(s => '<div class="box"><h3>' + s.n + '</h3><div class="p-seats">' + seats(s.in.length, s.cap) + '</div><div>' + s.in.length + ' of ' + s.cap + ' seats</div><div>Enrolled: ' + (s.in.join(', ') || 'nobody') + '</div><div>Waitlist: ' + (s.wl.map((x, i) => (i + 1) + '. ' + x).join(', ') || 'empty') + '</div></div>').join('') }
+            $('stu').innerHTML = names.map(n => '<option>' + n + '</option>').join('');
+            $('sec').innerHTML = '<option value="0">CS101 · NORTH</option><option value="1">CS202 · SOUTH</option>';
+            function act(kind) {
+                const n = $('stu').value, s = S[$('sec').value]; $('rlog').innerHTML = ''; const L = (t, c) => li('rlog', t, c);
+                L('SELECT ... FROM sections FOR UPDATE  (lock ' + s.n + ')');
+                if (kind === 'e') { if (s.in.includes(n) || s.wl.includes(n)) { L('ROLLBACK: ' + n + ' is ALREADY_REGISTERED', 'bad') } else if (s.in.length < s.cap) { s.in.push(n); L('A seat is free: enroll ' + n + ', enrolled_count + 1', 'ok'); L('COMMIT (lock released)') } else { s.wl.push(n); L('Section is full: ' + n + ' joins the waitlist at position ' + s.wl.length, 'wait'); L('COMMIT (lock released)') } }
+                else { if (s.wl.includes(n)) { s.wl = s.wl.filter(x => x !== n); L(n + ' leaves the waitlist', 'ok'); L('COMMIT (lock released)') } else if (!s.in.includes(n)) { L('ROLLBACK: ' + n + ' is NOT_REGISTERED', 'bad') } else { s.in = s.in.filter(x => x !== n); L(n + ' is marked WITHDRAWN'); if (s.wl.length) { const p = s.wl.shift(); s.in.push(p); L('Promote ' + p + ' from the waitlist; enrolled_count stays the same', 'ok') } else L('Nobody waiting: enrolled_count - 1', 'ok'); L('COMMIT (lock released)') } }
+                draw()
+            }
+            $('enr').onclick = () => act('e'); $('wd').onclick = () => act('w'); $('rs').onclick = init; init();
+
+            /* data: same formulas as 1_setup.sql */
+            const secs = [], enr = [];
+            for (let s = 1; s <= 600; s++) {
+                const cap = [25, 30, 40][s % 3], n = s % 4 === 0 ? cap : Math.floor(cap * (60 + (s % 7) * 5) / 100);
+                secs.push({ id: s, course: 1 + Math.floor((s - 1) / 4) % 50, term: 1 + (s - 1) % 4, campus: s % 10 < 6 ? 'NORTH' : 'SOUTH', cap, n });
+                for (let g = 1; g <= Math.min(50, n + 8); g++)enr.push({ sec: s, stu: 1 + (s * 7919 + g * 101) % 3000, st: g <= n ? 'ENROLLED' : (n === cap && g <= cap + 5) ? 'WAITLISTED' : 'WITHDRAWN' })
+            }
+            let timer;
+            $('run').onclick = () => {
+                clearInterval(timer); const id = Math.min(3000, Math.max(1, Math.round(+$('sid').value) || 1234)); $('sid').value = id;
+                const hit = enr.filter(e => e.stu === id); let k = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                $('n2').textContent = hit.length; $('b2').style.width = '100%';
+                $('res').innerHTML = '<tr><th>Section</th><th>Status</th></tr>' + hit.map(e => '<tr><td>' + e.sec + '</td><td>' + e.st + '</td></tr>').join('');
+                const tick = () => { k = still ? enr.length : Math.min(enr.length, k + 340); $('n1').textContent = k.toLocaleString('en-US'); $('b1').style.width = 100 * k / enr.length + '%'; if (k === enr.length) clearInterval(timer) };
+                timer = setInterval(tick, 30); tick()
+            };
+
+            /* report */
+            $('crs').innerHTML = '<option value="">All courses</option>' + Array.from({ length: 50 }, (_, j) => '<option value="' + (j + 1) + '">' + code(j + 1) + '</option>').join('');
+            function rep() {
+                const t = +$('term').value, c = $('camp').value, k = +$('crs').value;
+                const r = secs.filter(s => s.term === t && (!c || s.campus === c) && (!k || s.course === k));
+                const n = r.reduce((a, s) => a + s.n, 0), cap = r.reduce((a, s) => a + s.cap, 0);
+                $('sum').textContent = r.length ? r.length + ' sections, ' + n.toLocaleString('en-US') + ' of ' + cap.toLocaleString('en-US') + ' seats filled (' + (100 * n / cap).toFixed(1) + '%).' + (r.length > 20 ? ' Showing the 20 fullest.' : '') : 'No sections match. Try another campus or course.';
+                $('ft').innerHTML = '<tr><th>Course</th><th>Section</th><th>Campus</th><th>Enrolled</th><th>Fill rate</th></tr>' + [...r].sort((a, b) => b.n / b.cap - a.n / a.cap || a.id - b.id).slice(0, 20).map(s => '<tr><td>' + code(s.course) + '</td><td>' + s.id + '</td><td>' + s.campus + '</td><td>' + s.n + ' / ' + s.cap + '</td><td>' + (100 * s.n / s.cap).toFixed(1) + '%</td></tr>').join('')
+            }
+            ['term', 'camp', 'crs'].forEach(x => $(x).onchange = rep); rep();
+
+            /* page buttons: show one page at a time without touching the lock page's markup */
+            const lockParts=[...document.querySelectorAll('main h1, main > p, main header p, #steps, main .stage'), document.getElementById('log').closest('section')];
+
+            document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => {
+                const p = b.dataset.page;
+                lockParts.forEach(e => e.hidden = p !== 'lock');
+                document.querySelectorAll('.p-page').forEach(s => s.hidden = s.id !== p);
+                document.querySelectorAll('[data-page]').forEach(x => x.setAttribute('aria-pressed', x === b))
+            });
+        })();
+    </script>
+
+</body>
+</html>
